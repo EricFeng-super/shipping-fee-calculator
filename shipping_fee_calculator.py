@@ -109,7 +109,7 @@ def calculate_freight():
             if "3421-美国专线-UPS特快小货" in matched_logistics:
                 params["y2"] = get_valid_float_input("请输入3421专属匹配的一口价（人民币元）：")
             if "7481-大陆UPS特快小货包税6000" in matched_logistics:
-            params["y1"] = get_valid_float_input("请输入7481专属匹配的一口价（人民币元）：")
+                params["y1"] = get_valid_float_input("请输入7481专属匹配的一口价（人民币元）：")
             if "1861-HY全球特惠（普货）" in matched_logistics:
                 params["u"] = get_valid_float_input("请输入1861专属匹配的单价（人民币元）：")
                 params["f"] = get_valid_float_input("请输入1861专属匹配的挂号费（人民币元）：")
