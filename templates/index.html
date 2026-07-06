@@ -188,31 +188,55 @@
         }
 
         .btn {
-            display: inline-block;
-            padding: 14px 40px;
-            font-size: 16px;
-            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 18px 50px;
+            font-size: 18px;
+            font-weight: 700;
             text-align: center;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 20px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 30px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #FF6B35 0%, #F7C948 100%);
             color: white;
             width: 100%;
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
         }
 
         .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 12px 30px rgba(255, 107, 53, 0.5);
         }
 
         .btn-primary:active {
-            transform: translateY(0);
+            transform: translateY(-2px) scale(0.98);
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
         }
 
         .result-card {
@@ -567,7 +591,8 @@
         </div>
 
         <button class="btn btn-primary" onclick="calculateFreight()">
-            🚀 计算运费
+            <span>⚡</span>
+            <span>立即计算运费</span>
         </button>
 
         <div class="result-card" id="result-card">
@@ -661,6 +686,10 @@
             }
         }
 
+        document.addEventListener('DOMContentLoaded', function() {
+            checkLogisticsApplicability();
+        });
+
         function toggleAddressFields() {
             var addressCode = document.getElementById('address_code').value;
             var usaFields = document.getElementById('usa-fields');
@@ -741,18 +770,29 @@
                     if (!u) requiredFields.push({id: 'u', msg: '1861专属匹配的单价为必填字段'});
                     if (!f) requiredFields.push({id: 'f', msg: '1861专属匹配的挂号费为必填字段'});
                 } else {
-                    if (!document.getElementById('section-4181').classList.contains('not-applicable')) {
-                        if (!k) requiredFields.push({id: 'k', msg: '4181专属的单价为必填字段'});
-                    }
-                    if (!document.getElementById('section-3421').classList.contains('not-applicable')) {
-                        if (!y2) requiredFields.push({id: 'y2', msg: '3421专属匹配的一口价为必填字段'});
-                    }
-                    if (!document.getElementById('section-7481').classList.contains('not-applicable')) {
-                        if (!y1) requiredFields.push({id: 'y1', msg: '7481专属匹配的一口价为必填字段'});
-                    }
-                    if (!document.getElementById('section-1861').classList.contains('not-applicable')) {
-                        if (!u) requiredFields.push({id: 'u', msg: '1861专属匹配的单价为必填字段'});
-                        if (!f) requiredFields.push({id: 'f', msg: '1861专属匹配的挂号费为必填字段'});
+                    var applicableSections = [];
+                    if (!document.getElementById('section-4181').classList.contains('not-applicable')) applicableSections.push('4181');
+                    if (!document.getElementById('section-3421').classList.contains('not-applicable')) applicableSections.push('3421');
+                    if (!document.getElementById('section-7481').classList.contains('not-applicable')) applicableSections.push('7481');
+                    if (!document.getElementById('section-1861').classList.contains('not-applicable')) applicableSections.push('1861');
+                    
+                    if (applicableSections.length === 0) {
+                        showFieldError('h', '当前重量没有匹配的物流方案，请调整重量');
+                        isValid = false;
+                    } else {
+                        if (applicableSections.includes('4181') && !k) {
+                            requiredFields.push({id: 'k', msg: '4181专属的单价为必填字段'});
+                        }
+                        if (applicableSections.includes('3421') && !y2) {
+                            requiredFields.push({id: 'y2', msg: '3421专属匹配的一口价为必填字段'});
+                        }
+                        if (applicableSections.includes('7481') && !y1) {
+                            requiredFields.push({id: 'y1', msg: '7481专属匹配的一口价为必填字段'});
+                        }
+                        if (applicableSections.includes('1861')) {
+                            if (!u) requiredFields.push({id: 'u', msg: '1861专属匹配的单价为必填字段'});
+                            if (!f) requiredFields.push({id: 'f', msg: '1861专属匹配的挂号费为必填字段'});
+                        }
                     }
                 }
             } else {
@@ -785,11 +825,11 @@
             formData.append('h', h);
             formData.append('x', x);
             formData.append('z', z);
-            if (y1 !== null) formData.append('y1', y1);
-            if (y2 !== null) formData.append('y2', y2);
-            if (u !== null) formData.append('u', u);
-            if (f !== null) formData.append('f', f);
-            if (k !== null) formData.append('k', k);
+            if (y1 !== null && y1 !== undefined) formData.append('y1', y1);
+            if (y2 !== null && y2 !== undefined) formData.append('y2', y2);
+            if (u !== null && u !== undefined) formData.append('u', u);
+            if (f !== null && f !== undefined) formData.append('f', f);
+            if (k !== null && k !== undefined) formData.append('k', k);
 
             fetch('/calculate', {
                 method: 'POST',
